@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crack Govt Exam Prototype</title>
+<meta name="description" content="Clickable prototype: Day 0–15 growth redesign for the Crack Govt Exam app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap">
+<style>
+/* VOICE: a product walkthrough — calm, factual, the phone is the star
+   IDEA: a design-review desk: device on the right, the PM's note on the left
+   PICTURE: the live phone itself, full height
+   COLOUR and TYPE: the app's own white, ink and blue #2350D8; Inter + Oswald for the app's exam header
+   LAYOUT: two columns above 900px; stacked phone-then-notes on phones */
+:root{color-scheme:light dark;--bg:light-dark(#E9ECF1,#0E1116);--panel:light-dark(#FFFFFF,#161A21);--ink:light-dark(#0F172A,#E7EAF0);--sub:light-dark(#475467,#A9B1BD);--line:light-dark(#E3E6EB,#2A303A);--accent:#2350D8;--chip:light-dark(#EEF2FF,#1D2540);--chipink:light-dark(#2350D8,#AFC0FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,56px);max-width:1240px;margin:0 auto;padding:24px max(4vw,16px);min-height:100vh;align-items:center}
+.side{display:flex;flex-direction:column;gap:18px;max-width:560px}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0;text-wrap:balance}
+.lede{color:var(--sub);margin:6px 0 0;font-size:15px}
+.flow{display:flex;flex-direction:column;gap:10px}
+.grp{font-size:13px;font-weight:700;color:var(--sub);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.chips a[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.note .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--chip);color:var(--chipink)}
+.note h2{font-size:22px;line-height:1.2;margin:10px 0 8px}
+.note ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.metric{margin-top:12px;font-size:14px;color:var(--sub)}.metric b{color:var(--ink)}
+.nav{display:flex;gap:10px;align-items:center}
+.nav button{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif}
+.nav button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav span{font-size:13px;color:var(--sub);margin-left:auto}
+.stage{width:calc(390px*var(--k));height:calc(844px*var(--k))}
+.phone{width:390px;height:844px;transform:scale(var(--k));transform-origin:top left;border-radius:34px;overflow:hidden;position:relative;background:#fff;box-shadow:0 0 0 10px #0F172A,0 30px 60px rgba(15,23,42,.35)}
+.scr{position:absolute;inset:0}
+.scr[hidden]{display:none}
+.scr > div{animation:in .22s ease-out}
+@keyframes in{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scr > div{animation:none}}
+.foot{font-size:12px;color:var(--sub)}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);justify-items:center}.side{order:2;max-width:640px;width:100%}.stage{order:1}}
+@media (max-width:600px){.wrap{padding:0 0 24px}.phone{border-radius:0;box-shadow:none}.side{padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div>
+      <h1>Crack Govt Exam: Day 0–15 growth redesign</h1>
+      <p class="lede">13 screens · tap inside the phone to move through the flow, or jump to any screen. Arrow keys work too.</p>
+    </div>
+    <div class="flow" id="flow"></div>
+    <div class="note" id="note" aria-live="polite"></div>
+    <div class="nav">
+      <button type="button" id="prev">Previous</button>
+      <button type="button" class="pri" id="next">Next screen</button>
+      <span id="count"></span>
+    </div>
+    <div class="foot">Cinematic frames and thumbnails are placeholders taken from the current app. Numbers on screens are illustrative.</div>
+  </aside>
+  <div class="stage" id="stage"><div class="phone" id="phone">
+<section class="scr" id="scr-s1" data-id="s1" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px">
+    <div style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.3px; text-transform: uppercase">Crack Govt Exam</div>
+    <div style="display: flex; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 999px; padding: 3px; font-size: 12px; font-weight: 600">
+      <span style="background: #2350D8; color: #FFFFFF; border-radius: 999px; padding: 5px 10px">ENG</span>
+      <span style="color: #475467; padding: 5px 10px">हिंदी</span>
+    </div>
+  </div>
+
+  <div style="margin: 4px 16px 0; border-radius: 22px; overflow: hidden; position: relative; height: 420px; background: #1B1410">
+    <img src="assets/scene_rider.jpg" alt="Cinematic scene: a Pratihara rider at sunset" style="width: 100%; height: 100%; object-fit: cover; display: block">
+    <div style="position: absolute; top: 14px; left: 14px; background: rgba(15,23,42,0.72); color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px">From the reel you just watched</div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; background: rgba(10,10,12,0.78); padding: 16px 18px 18px; color: #FFFFFF">
+      <div style="font-size: 12px; font-weight: 600; color: #FCD34D; letter-spacing: 0.4px; text-transform: uppercase">Medieval History · Part 1 of 3</div>
+      <div style="font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 6px">The Pratiharas: the empire that held back the Arabs</div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px">
+        <div style="flex-grow: 1; height: 4px; background: rgba(255,255,255,0.25); border-radius: 4px; overflow: hidden"><div style="width: 40%; height: 100%; background: #FFFFFF"></div></div>
+        <div style="font-size: 12px; color: #E5E7EB">0:48 / 2:00</div>
+      </div>
+    </div>
+    <a href="#s2" aria-label="Continue the story" style="position: absolute; left: 50%; top: 150px; margin-left: -36px; width: 72px; height: 72px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.35)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#0F172A" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </a>
+  </div>
+
+  <div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 14px">
+    <a href="#s2" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 16px">
+      Continue from 0:48
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px 14px">
+      <div style="width: 40px; height: 40px; border-radius: 50%; background: #FDE7D3; color: #9A3412; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0">M</div>
+      <div style="flex-grow: 1">
+        <div style="font-size: 14px; font-weight: 700">A 30-second hello from your mentor</div>
+        <div style="font-size: 12px; color: #667085; margin-top: 2px">How 15 minutes a day works</div>
+      </div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z" fill="#2350D8"/></svg>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 18px; font-size: 12px; color: #475467; font-weight: 500">
+      <span style="display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>No sign-up to watch</span>
+      <span style="display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>10 lakh+ aspirants</span>
+    </div>
+    <div style="text-align: center; font-size: 13px; color: #475467">Already learning with us? <a href="#s8" style="color: #2350D8; font-weight: 600">Log in</a></div>
+  </div>
+</div></section>
+<section class="scr" id="scr-s2" data-id="s2" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0B0D; font-family: Inter, system-ui, sans-serif; color: #FFFFFF">
+  <img src="assets/scene_rider.jpg" alt="Cinematic scene: Pratihara rider crossing the desert" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+
+  <div style="position: absolute; top: 0; left: 0; right: 0; padding: 16px 16px 14px; background: rgba(8,8,10,0.55)">
+    <div style="display: flex; gap: 4px">
+      <div style="flex-grow: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.3); overflow: hidden"><div style="width: 92%; height: 100%; background: #FFFFFF"></div></div>
+      <div style="flex-grow: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.3)"></div>
+      <div style="flex-grow: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.3)"></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px">
+      <a href="#s1" aria-label="Back" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.14)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <div style="flex-grow: 1">
+        <div style="font-size: 15px; font-weight: 700">The Pratiharas · Part 1</div>
+        <div style="font-size: 12px; color: #E5E7EB">Medieval History · 2 min</div>
+      </div>
+      <a href="#s8b" style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 13px; font-weight: 600">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+        Listen
+      </a>
+    </div>
+  </div>
+
+  <div style="position: absolute; right: 12px; top: 300px; display: flex; flex-direction: column; gap: 18px; align-items: center">
+    <button type="button" aria-label="Save" style="border: 0; background: rgba(0,0,0,0.45); width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+    </button>
+    <a href="#s9" aria-label="Mind map" style="background: rgba(0,0,0,0.45); width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="M6 6.5l4 3.5M18 6.5l-4 3.5M6 17.5l4-3.5M18 17.5l-4-3.5"/></svg>
+    </a>
+    <div style="font-size: 11px; font-weight: 600; margin-top: -12px">Mind map</div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px 24px; background: rgba(8,8,10,0.8)">
+    <div style="font-size: 20px; font-weight: 700; line-height: 1.35; text-align: center">In the 8th century, <span style="color: #FCD34D">Nagabhata I</span> pushed the Arab armies back from India's western frontier.</div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px">
+      <span style="font-size: 11px; font-weight: 600; color: #0F172A; background: #FFFFFF; padding: 4px 8px; border-radius: 6px">Source: NCERT Class 7, Our Pasts II, Ch. 2</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 16px">
+      <div style="font-size: 12px; color: #E5E7EB">1:50</div>
+      <div style="flex-grow: 1; height: 4px; background: rgba(255,255,255,0.25); border-radius: 4px"><div style="width: 92%; height: 100%; background: #FFFFFF; border-radius: 4px"></div></div>
+      <div style="font-size: 12px; color: #E5E7EB">2:00</div>
+    </div>
+    <a href="#s3" style="margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 14px; background: #FFFFFF; color: #0F172A; font-weight: 700; font-size: 16px">
+      Lock it in: 3 quick questions
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <div style="text-align: center; font-size: 12px; color: #D1D5DB; margin-top: 10px">Focus mode: no banners, navigation hidden while you watch</div>
+  </div>
+</div></section>
+<section class="scr" id="scr-s3" data-id="s3" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 18px 16px 10px">
+    <a href="#s2" aria-label="Close" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid #E3E6EB">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+    <div style="flex-grow: 1">
+      <div style="font-size: 15px; font-weight: 700">Recall check · 2 of 3</div>
+      <div style="display: flex; gap: 4px; margin-top: 6px">
+        <div style="flex-grow: 1; height: 4px; border-radius: 4px; background: #15803D"></div>
+        <div style="flex-grow: 1; height: 4px; border-radius: 4px; background: #15803D"></div>
+        <div style="flex-grow: 1; height: 4px; border-radius: 4px; background: #D9DDE3"></div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 6px; font-size: 13px; font-weight: 700">
+      <span style="background: #ECFDF3; color: #15803D; border-radius: 8px; padding: 5px 8px">✓ <b class="ok">1</b></span>
+      <span style="background: #FEF1F2; color: #B42318; border-radius: 8px; padding: 5px 8px">✗ <b class="bad">0</b></span>
+    </div>
+  </div>
+
+  <div style="padding: 8px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 12px; font-weight: 600; color: #3538CD; background: #EEF2FF; padding: 5px 9px; border-radius: 6px">From the video you just watched</span>
+      <div style="display: flex; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 999px; padding: 2px; font-size: 11px; font-weight: 600">
+        <span style="background: #2350D8; color: #FFFFFF; border-radius: 999px; padding: 4px 9px">ENG</span>
+        <span style="color: #475467; padding: 4px 9px">हिंदी</span>
+      </div>
+    </div>
+    <div style="font-size: 20px; font-weight: 700; line-height: 1.35">Nagabhata I founded the power of which dynasty?</div>
+
+    <div class="opts" style="display: flex; flex-direction: column; gap: 8px"><button type="button" class="opt" data-ok="0" style="display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px 14px; font: 500 15px Inter, sans-serif; color: #0F172A"><span class="lt" style="width: 26px; height: 26px; border-radius: 7px; background: #F2F4F7; color: #475467; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">A</span><span style="flex-grow: 1">Rashtrakuta</span><span class="mk" style="font-weight: 800"></span></button><button type="button" class="opt" data-ok="1" style="display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px 14px; font: 500 15px Inter, sans-serif; color: #0F172A"><span class="lt" style="width: 26px; height: 26px; border-radius: 7px; background: #F2F4F7; color: #475467; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">B</span><span style="flex-grow: 1">Gurjara-Pratihara</span><span class="mk" style="font-weight: 800"></span></button><button type="button" class="opt" data-ok="0" style="display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px 14px; font: 500 15px Inter, sans-serif; color: #0F172A"><span class="lt" style="width: 26px; height: 26px; border-radius: 7px; background: #F2F4F7; color: #475467; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">C</span><span style="flex-grow: 1">Pala</span><span class="mk" style="font-weight: 800"></span></button><button type="button" class="opt" data-ok="0" style="display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px 14px; font: 500 15px Inter, sans-serif; color: #0F172A"><span class="lt" style="width: 26px; height: 26px; border-radius: 7px; background: #F2F4F7; color: #475467; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">D</span><span style="flex-grow: 1">Chola</span><span class="mk" style="font-weight: 800"></span></button></div>
+    <div class="why" style="display: none; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 14px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: #FDE7D3; color: #9A3412; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0">M</div>
+        <div style="flex-grow: 1">
+          <div style="font-size: 14px; font-weight: 700">Why this is right</div>
+          <div style="font-size: 12px; color: #667085">Explained by your History mentor</div>
+        </div>
+        <button type="button" style="display: flex; align-items: center; gap: 6px; border: 1px solid #C7D2FE; background: #EEF2FF; color: #2350D8; border-radius: 999px; padding: 7px 11px; font: 600 12px Inter, sans-serif">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#2350D8" aria-hidden="true"><path d="M7 4.5v15L19 12z"/></svg>15 sec
+        </button>
+      </div>
+      <div style="font-size: 14px; line-height: 1.5; color: #344054; margin-top: 10px">Nagabhata I built up the Gurjara-Pratiharas, who later ruled from Kannauj. The Palas and Rashtrakutas were their rivals in the three-way fight for Kannauj, so they are the classic traps in this question.</div>
+      <div style="font-size: 11px; color: #667085; margin-top: 8px; font-weight: 500">Source: NCERT Class 7, Our Pasts II, Ch. 2 · Mistakes go to your revision queue</div>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; padding: 0 16px 24px">
+    <a class="next" href="#s4" style="opacity: 0.4; pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 16px">Next question</a>
+  </div>
+</div></section>
+<section class="scr" id="scr-s4" data-id="s4" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; padding: 28px 16px 24px; gap: 14px">
+  <div style="display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div style="width: 112px; height: 112px; border-radius: 50%; border: 10px solid #15803D; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center">
+      <div style="font-size: 32px; font-weight: 800; line-height: 1">3/3</div>
+      <div style="font-size: 11px; font-weight: 600; color: #15803D; margin-top: 2px">recalled</div>
+    </div>
+    <div style="font-size: 24px; font-weight: 800; margin-top: 14px">You remembered all of it</div>
+    <div style="font-size: 14px; color: #475467; margin-top: 6px; line-height: 1.45">2 minutes of story, 3 facts locked in. That's how 15 minutes a day adds up.</div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; background: #FFF4ED; border: 1px solid #FED7AA; border-radius: 16px; padding: 14px">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.2-5 .2 1.6 1 2.6 2 3-.5-3 .3-6 .8-9z"/></svg>
+    </div>
+    <div style="flex-grow: 1">
+      <div style="font-size: 15px; font-weight: 700">Day 1 streak started</div>
+      <div style="font-size: 13px; color: #7C2D12; margin-top: 2px">Reach 3 days in a row to unlock 48 hours of Pro, free</div>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 14px">
+    <div style="font-size: 14px; font-weight: 700">We'll bring these facts back before you forget</div>
+    <div style="display: flex; gap: 8px; margin-top: 10px">
+      <div style="flex: 1; text-align: center; background: #EEF2FF; border-radius: 10px; padding: 8px 4px"><div style="font-size: 13px; font-weight: 700; color: #2350D8">Tomorrow</div><div style="font-size: 11px; color: #475467">30-sec recap</div></div>
+      <div style="flex: 1; text-align: center; background: #F2F4F7; border-radius: 10px; padding: 8px 4px"><div style="font-size: 13px; font-weight: 700">Day 3</div><div style="font-size: 11px; color: #475467">flashcard</div></div>
+      <div style="flex: 1; text-align: center; background: #F2F4F7; border-radius: 10px; padding: 8px 4px"><div style="font-size: 13px; font-weight: 700">Day 7</div><div style="font-size: 11px; color: #475467">mini-mock</div></div>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 10px; overflow: hidden">
+    <img src="assets/scene_map.jpg" alt="Part 2 preview: map of 8th-century India" style="width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0">
+    <div style="flex-grow: 1">
+      <div style="font-size: 12px; font-weight: 600; color: #667085">Part 2 unlocks tomorrow, 8 PM</div>
+      <div style="font-size: 14px; font-weight: 700; margin-top: 2px; line-height: 1.3">The three-way fight for Kannauj</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #2350D8; padding-right: 4px">
+      <span style="width: 34px; height: 20px; border-radius: 999px; background: #2350D8; position: relative; display: inline-block"><span style="position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF"></span></span>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; color: #475467; text-align: center">Save your streak and plan</div>
+    <div style="display: flex; gap: 10px">
+      <button type="button" style="flex: 1; height: 48px; border-radius: 12px; border: 1px solid #D0D5DD; background: #FFFFFF; font: 700 14px Inter, sans-serif; color: #0F172A">One tap with Truecaller</button>
+      <button type="button" style="flex: 1; height: 48px; border-radius: 12px; border: 1px solid #D0D5DD; background: #FFFFFF; font: 700 14px Inter, sans-serif; color: #0F172A">Phone number</button>
+    </div>
+    <a href="#s5" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 16px">
+      Build my 15-minute plan
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</div></section>
+<section class="scr" id="scr-s5" data-id="s5" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; padding: 20px 16px 24px; gap: 15px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <a href="#s4" aria-label="Back" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid #E3E6EB">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div style="font-size: 13px; font-weight: 600; color: #475467">3 questions · 20 seconds</div>
+  </div>
+  <div>
+    <div style="font-size: 24px; font-weight: 800; line-height: 1.25">Let's build your plan</div>
+    <div style="font-size: 14px; color: #475467; margin-top: 6px">We revise what you study from your books, 15 minutes at a time.</div>
+  </div>
+
+  <div>
+    <div style="font-size: 14px; font-weight: 700; margin-bottom: 10px">Which exam are you preparing for?</div>
+    <div data-radio style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" data-v="SSC CGL" style="border: 2px solid #2350D8; background: #EEF2FF; color: #2350D8; border-radius: 999px; padding: 9px 14px; font: 700 14px Inter, sans-serif">SSC CGL</button><button type="button" data-v="SSC CHSL" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">SSC CHSL</button><button type="button" data-v="RRB NTPC" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">RRB NTPC</button><button type="button" data-v="RRB Group D" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">RRB Group D</button><button type="button" data-v="BPSC" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">BPSC</button><button type="button" data-v="UPPSC" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">UPPSC</button><button type="button" data-v="UPSC CSE" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">UPSC CSE</button><button type="button" data-v="Other state PSC" style="border: 1px solid #D0D5DD; background: #FFFFFF; color: #0F172A; border-radius: 999px; padding: 10px 15px; font: 600 14px Inter, sans-serif">Other state PSC</button>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size: 14px; font-weight: 700; margin-bottom: 10px">When is your attempt?</div>
+    <div data-radio style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="height: 46px; border-radius: 12px; border: 1px solid #D0D5DD; background: #FFFFFF; font: 600 15px Inter, sans-serif; color: #0F172A">2026</button>
+      <button type="button" style="height: 46px; border-radius: 12px; border: 2px solid #2350D8; background: #EEF2FF; font: 700 15px Inter, sans-serif; color: #2350D8">2027</button>
+      <button type="button" style="height: 46px; border-radius: 12px; border: 1px solid #D0D5DD; background: #FFFFFF; font: 600 15px Inter, sans-serif; color: #0F172A">2028</button>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size: 14px; font-weight: 700; margin-bottom: 10px">How much time can you give daily?</div>
+    <div data-radio style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="height: 64px; border-radius: 12px; border: 1px solid #D0D5DD; background: #FFFFFF; font: 700 16px Inter, sans-serif; color: #0F172A">10 min</button>
+      <button type="button" style="height: 64px; border-radius: 12px; border: 2px solid #2350D8; background: #EEF2FF; color: #2350D8; font: 700 16px Inter, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">15 min<span style="font-size: 11px; font-weight: 600">Recommended</span></button>
+      <button type="button" style="height: 64px; border-radius: 12px; border: 1px solid #D0D5DD; background: #FFFFFF; font: 700 16px Inter, sans-serif; color: #0F172A">30 min</button>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px 14px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+    <div style="flex-grow: 1; font-size: 13px; color: #344054; line-height: 1.4"><b>Busy day?</b> Every Dose also plays as audio, for the bus or before sleep.</div>
+  </div>
+
+  <a href="#s6" style="margin-top: auto; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 16px">Create my Selection Plan</a>
+</div></section>
+<section class="scr" id="scr-s6" data-id="s6" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; padding: 22px 16px 24px; gap: 14px">
+  <div>
+    <div style="font-size: 12px; font-weight: 700; color: #15803D; letter-spacing: 0.4px; text-transform: uppercase">Plan ready</div>
+    <div style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1; text-transform: uppercase; margin-top: 6px">Your SSC CGL 2027<br>Selection Plan</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px; text-align: center"><div style="font-size: 20px; font-weight: 800">15 min</div><div style="font-size: 12px; color: #667085">a day</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px; text-align: center"><div style="font-size: 20px; font-weight: 800">8</div><div style="font-size: 12px; color: #667085">subjects</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px; text-align: center"><div style="font-size: 20px; font-weight: 800">Sun</div><div style="font-size: 12px; color: #667085">mini-mock</div></div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <div style="font-size: 15px; font-weight: 700">Week 1</div>
+      <div style="font-size: 12px; color: #667085">Each day: 3 reels · 5 questions · 1 revision</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 10px">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #15803D">Today</span><span style="width: 22px; height: 22px; border-radius: 50%; background: #15803D; display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg></span><span style="font-size: 14px; font-weight: 600">History · The Pratiharas</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #2350D8">Tue</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #2350D8"></span><span style="font-size: 14px">History · Fight for Kannauj</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #475467">Wed</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D0D5DD"></span><span style="font-size: 14px">Polity · Fundamental Rights</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #475467">Thu</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D0D5DD"></span><span style="font-size: 14px">Geography · Rivers of India</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #475467">Fri</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D0D5DD"></span><span style="font-size: 14px">Current Affairs + GK Battle</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #475467">Sat</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D0D5DD"></span><span style="font-size: 14px">Revision of the week</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0"><span style="width: 36px; font-size: 12px; font-weight: 700; color: #475467">Sun</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D0D5DD"></span><span style="font-size: 14px">20-question mini-mock + report</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 12px 14px">
+    <div style="flex-grow: 1">
+      <div style="font-size: 13px; color: #667085; font-weight: 600">Exam readiness</div>
+      <div style="display: flex; align-items: baseline; gap: 6px; margin-top: 2px"><span style="font-size: 24px; font-weight: 800">1%</span><span style="font-size: 12px; color: #15803D; font-weight: 600">+1% today</span></div>
+    </div>
+    <div style="width: 140px">
+      <div style="height: 8px; border-radius: 8px; background: #EAECF0; overflow: hidden"><div style="width: 2%; height: 100%; background: #15803D"></div></div>
+      <div style="font-size: 11px; color: #667085; margin-top: 6px">Syllabus covered × quiz accuracy</div>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <a href="#s7a" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 16px">
+      Watch Part 2 now
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <a href="#s8" style="text-align: center; font-size: 14px; font-weight: 600; color: #2350D8; padding: 6px">I'm done for today, remind me at 8 PM</a>
+  </div>
+</div></section>
+<section class="scr" id="scr-s7a" data-id="s7a" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0B0D; font-family: Inter, system-ui, sans-serif; color: #0F172A">
+  <img src="assets/scene_map.jpg" alt="Part 2 opening scene: map of 8th-century India" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55">
+  <div style="position: absolute; top: 22px; left: 16px; right: 16px; color: #FFFFFF">
+    <div style="font-size: 12px; font-weight: 600; color: #E5E7EB">Swiped to</div>
+    <div style="font-size: 18px; font-weight: 700">Part 2 · The three-way fight for Kannauj</div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 10px 18px 22px; display: flex; flex-direction: column; gap: 12px">
+    <div style="width: 40px; height: 5px; border-radius: 5px; background: #D0D5DD; align-self: center"></div>
+    <div>
+      <div style="font-size: 12px; font-weight: 700; color: #2350D8; letter-spacing: 0.4px; text-transform: uppercase">Your SSC CGL 2027 Selection Plan</div>
+      <div style="font-size: 22px; font-weight: 800; line-height: 1.25; margin-top: 4px">Keep the story going</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #344054">
+      <div style="display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M4 12.5l5 5L20 7"/></svg>Every part of every story: 10,000+ cinematic videos</div>
+      <div style="display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M4 12.5l5 5L20 7"/></svg>A mentor's "why" on every PYQ you answer</div>
+      <div style="display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M4 12.5l5 5L20 7"/></svg>Mind maps, spaced revision and Sunday mocks</div>
+    </div>
+
+    <a href="#s7b" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 62px; border-radius: 14px; background: #15803D; color: #FFFFFF">
+      <span style="font-size: 16px; font-weight: 800">Get Pro · ₹699 for 12 months</span>
+      <span style="font-size: 12px; font-weight: 500; color: #DCFCE7; margin-top: 2px">One-time payment · No auto-renew · 7-day refund</span>
+    </a>
+
+    <div style="background: #FFF4ED; border: 1px solid #FED7AA; border-radius: 14px; padding: 12px 14px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.2-5 .2 1.6 1 2.6 2 3-.5-3 .3-6 .8-9z"/></svg>
+        <div style="flex-grow: 1; font-size: 14px; font-weight: 700">Or earn it: 3-day streak = 48 hours of Pro</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px">
+        <div style="flex: 1; height: 6px; border-radius: 6px; background: #F97316"></div>
+        <div style="flex: 1; height: 6px; border-radius: 6px; background: #FED7AA"></div>
+        <div style="flex: 1; height: 6px; border-radius: 6px; background: #FED7AA"></div>
+        <span style="font-size: 12px; font-weight: 700; color: #9A3412">1 of 3</span>
+      </div>
+      <div style="font-size: 12px; color: #7C2D12; margin-top: 8px">No card, no UPI. Just come back tomorrow.</div>
+    </div>
+
+    <a href="#s8" style="text-align: center; font-size: 14px; font-weight: 600; color: #2350D8; padding: 4px">Continue free: 1 video + 1 quiz every day</a>
+  </div>
+</div></section>
+<section class="scr" id="scr-s8" data-id="s8" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 18px 16px 8px">
+    <div style="flex-grow: 1; font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: 0.3px">Crack SSC Exam</div>
+    <a href="#s11" style="display: flex; align-items: center; gap: 4px; background: #FFF4ED; border: 1px solid #FED7AA; border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 800; color: #9A3412">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.2-5 .2 1.6 1 2.6 2 3-.5-3 .3-6 .8-9z"/></svg>1
+    </a>
+    <a href="#s10" aria-label="Your profile" style="width: 34px; height: 34px; border-radius: 50%; background: #E0E7FF; color: #3538CD; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">AK</a>
+  </div>
+
+  <div style="flex-grow: 1; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 20px; padding: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <div style="font-size: 20px; font-weight: 800">Today's Dose</div>
+        <div style="font-size: 13px; font-weight: 600; color: #475467">15 min · Day 2 of 180</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <img src="assets/t_medieval.jpg" alt="Medieval History cover" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover">
+          <div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Watch 3 reels</div><div style="font-size: 12px; color: #667085">Fight for Kannauj · Palas · Rashtrakutas</div></div>
+          <span style="font-size: 12px; color: #475467; font-weight: 600; white-space: nowrap; flex-shrink: 0">6 min</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="width: 48px; height: 48px; border-radius: 10px; background: #EEF2FF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6M12 17h.01"/></svg></div>
+          <div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Answer 5 PYQs, with the why</div><div style="font-size: 12px; color: #667085">Tagged with exam and year</div></div>
+          <span style="font-size: 12px; color: #475467; font-weight: 600; white-space: nowrap; flex-shrink: 0">5 min</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="width: 48px; height: 48px; border-radius: 10px; background: #ECFDF3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <div style="flex-grow: 1"><div style="font-size: 14px; font-weight: 700">Revise yesterday's 3 facts</div><div style="font-size: 12px; color: #667085">30-second recap before you forget</div></div>
+          <span style="font-size: 12px; color: #475467; font-weight: 600; white-space: nowrap; flex-shrink: 0">1 min</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 16px">
+        <a href="#s2" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 15px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M7 4.5v15L19 12z"/></svg>Start Dose
+        </a>
+        <a href="#s8b" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid #C7D2FE; background: #EEF2FF; color: #2350D8; font-weight: 700; font-size: 15px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Listen
+        </a>
+      </div>
+    </div>
+
+    <a href="#s11" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 12px 14px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.2-5 .2 1.6 1 2.6 2 3-.5-3 .3-6 .8-9z"/></svg>
+      <div style="flex-grow: 1">
+        <div style="font-size: 14px; font-weight: 700">2 more days to unlock 48h of Pro, free</div>
+        <div style="display: flex; gap: 4px; margin-top: 6px"><div style="flex: 1; height: 5px; border-radius: 5px; background: #F97316"></div><div style="flex: 1; height: 5px; border-radius: 5px; background: #FED7AA"></div><div style="flex: 1; height: 5px; border-radius: 5px; background: #FED7AA"></div></div>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: #9A3412">1/3</span>
+    </a>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="#s10" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 12px 14px">
+        <div style="font-size: 12px; font-weight: 600; color: #667085">Exam readiness</div>
+        <div style="font-size: 22px; font-weight: 800; margin-top: 2px">2%</div>
+        <div style="height: 6px; border-radius: 6px; background: #EAECF0; margin-top: 8px; overflow: hidden"><div style="width: 4%; height: 100%; background: #15803D"></div></div>
+      </a>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 12px 14px">
+        <div style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E11D48"></span><span style="font-size: 12px; font-weight: 600; color: #667085">GK Battle</span></div>
+        <div style="font-size: 14px; font-weight: 700; margin-top: 4px; line-height: 1.3">Play 1 match vs an SSC aspirant</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 8px">Today's current affairs · 26 Nov</div>
+      <div style="display: flex; gap: 10px">
+        <img src="assets/t_sebi.jpg" alt="SEBI warns against IPO GMP" style="width: 82px; height: 110px; border-radius: 12px; object-fit: cover">
+        <img src="assets/t_kuno.jpg" alt="Kuno welcomes 4 cheetah cubs" style="width: 82px; height: 110px; border-radius: 12px; object-fit: cover">
+        <img src="assets/t_articles.jpg" alt="Articles of the Constitution" style="width: 82px; height: 110px; border-radius: 12px; object-fit: cover">
+        <img src="assets/t_geography.jpg" alt="Geography" style="width: 82px; height: 110px; border-radius: 12px; object-fit: cover">
+      </div>
+    </div>
+  </div>
+
+  <nav style="display: flex; justify-content: space-around; background: #FFFFFF; border-top: 1px solid #E3E6EB; padding: 8px 4px 14px; font-size: 11px; font-weight: 600; color: #667085">
+    <a href="#s8" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #2350D8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+    <a href="#s9" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Revise</a>
+    <a href="#s2" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="#667085"/></svg>Videos</a>
+    <a href="#s8" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>GK Battle</a>
+    <a href="#s10" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div></section>
+<section class="scr" id="scr-s8b" data-id="s8b" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; padding: 18px 20px 24px; gap: 16px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <a href="#s8" aria-label="Back to Today" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F2F4F7">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
+    <div style="flex-grow: 1; text-align: center; font-size: 13px; font-weight: 700; color: #475467; letter-spacing: 0.4px; text-transform: uppercase">Listen mode · Today's Dose</div>
+    <div style="width: 36px"></div>
+  </div>
+
+  <img src="assets/scene_map.jpg" alt="Episode art: map of 8th-century India" style="width: 100%; height: 300px; border-radius: 22px; object-fit: cover">
+
+  <div>
+    <div style="font-size: 12px; font-weight: 700; color: #2350D8">Episode 1 of 3 · Medieval History</div>
+    <div style="font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.25">The three-way fight for Kannauj</div>
+    <div style="font-size: 13px; color: #667085; margin-top: 4px">Narrated in Hindi by your History mentor</div>
+  </div>
+
+  <div>
+    <div style="display: flex; align-items: center; gap: 3px; height: 36px">
+
+        <div style="flex: 1; border-radius: 2px; height: 10px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 18px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 26px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 14px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 30px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 22px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 12px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 28px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 34px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 20px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 16px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 24px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 30px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 12px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 18px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 26px; background: #2350D8"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 32px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 22px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 14px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 20px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 28px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 16px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 24px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 34px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 18px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 12px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 26px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 20px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 30px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 14px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 22px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 28px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 16px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 24px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 12px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 20px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 30px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 18px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 26px; background: #D0D5DD"></div>
+
+        <div style="flex: 1; border-radius: 2px; height: 14px; background: #D0D5DD"></div>
+
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #667085; margin-top: 6px"><span>0:52</span><span>2:10</span></div>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+    <button type="button" style="border: 1px solid #D0D5DD; background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font: 700 13px Inter, sans-serif; color: #0F172A">1.25×</button>
+    <button type="button" aria-label="Back 10 seconds" style="border: 0; background: transparent"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button type="button" aria-label="Pause" class="pp" style="border: 0; width: 72px; height: 72px; border-radius: 50%; background: #2350D8; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button type="button" aria-label="Forward 10 seconds" style="border: 0; background: transparent"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button type="button" style="border: 1px solid #D0D5DD; background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font: 700 13px Inter, sans-serif; color: #0F172A">Sleep</button>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <span style="display: flex; align-items: center; gap: 6px; background: #ECFDF3; color: #15803D; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Downloaded for offline</span>
+    <span style="background: #F2F4F7; color: #344054; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 600">Plays with screen off</span>
+  </div>
+
+  <div style="margin-top: auto; background: #F4F5F7; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #344054; line-height: 1.45"><b>Counts toward your streak.</b> Your 5 questions wait on Today's screen for when you're back.</div>
+</div></section>
+<section class="scr" id="scr-s11" data-id="s11" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; padding: 40px 20px 24px; gap: 18px">
+  <div style="display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div style="width: 120px; height: 120px; border-radius: 50%; background: #FFF4ED; border: 2px solid #FED7AA; display: flex; flex-direction: column; align-items: center; justify-content: center">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.2-5 .2 1.6 1 2.6 2 3-.5-3 .3-6 .8-9z"/></svg>
+      <div style="font-size: 15px; font-weight: 800; color: #9A3412; margin-top: 2px">3 days</div>
+    </div>
+    <div style="font-size: 12px; font-weight: 700; color: #15803D; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 18px">Streak reward unlocked</div>
+    <div style="font-size: 26px; font-weight: 800; line-height: 1.2; margin-top: 6px">You earned 48 hours of Pro</div>
+    <div style="font-size: 14px; color: #475467; margin-top: 8px">No card. No UPI. It's yours because you showed up.</div>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: center; gap: 8px">
+    <div style="background: #0F172A; color: #FFFFFF; border-radius: 10px; padding: 8px 12px; text-align: center"><div class="hh" style="font-size: 22px; font-weight: 800">47</div><div style="font-size: 10px; color: #CBD5E1">hours</div></div>
+    <div style="font-size: 22px; font-weight: 800">:</div>
+    <div style="background: #0F172A; color: #FFFFFF; border-radius: 10px; padding: 8px 12px; text-align: center"><div class="mm" style="font-size: 22px; font-weight: 800">59</div><div style="font-size: 10px; color: #CBD5E1">min</div></div>
+    <div style="font-size: 13px; color: #475467; margin-left: 6px">left to explore</div>
+  </div>
+
+  <div style="background: #F4F5F7; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 700; color: #475467">Unlocked for you now</div>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>All 10,000+ cinematic videos</div>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Mentor explanations on every PYQ</div>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Mind maps for every chapter</div>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Your first Exam Readiness report</div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <a href="#s9" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 14px; background: #2350D8; color: #FFFFFF; font-weight: 700; font-size: 16px">Use it: open this week's mind map</a>
+    <a href="#s10" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; border: 1px solid #D0D5DD; font-weight: 700; font-size: 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+      Invite 3 friends: all get 1 month Pro
+    </a>
+  </div>
+</div></section>
+<section class="scr" id="scr-s9" data-id="s9" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column">
+  <div style="padding: 18px 16px 4px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <div style="font-size: 22px; font-weight: 800">Revise</div>
+      <div style="font-size: 13px; font-weight: 600; color: #475467">4 cards due · 3 min</div>
+    </div>
+    <div style="display: flex; gap: 6px; margin-top: 10px">
+      <span style="background: #ECFDF3; color: #15803D; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700">Day 1 ✓</span>
+      <span style="background: #2350D8; color: #FFFFFF; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700">Day 3 · today</span>
+      <span style="background: #FFFFFF; border: 1px solid #E3E6EB; color: #475467; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600">Day 7</span>
+      <span style="background: #FFFFFF; border: 1px solid #E3E6EB; color: #475467; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600">Day 21</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 18px; padding: 16px">
+      <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #667085"><span><span class="cardn">Card 2 of 4</span> · Medieval History</span><span>Seen 2 days ago</span></div>
+      <div style="font-size: 18px; font-weight: 700; line-height: 1.35; margin-top: 10px">The Pratiharas, Palas and Rashtrakutas fought for control of which city?</div>
+      <button type="button" class="reveal" style="margin-top: 12px; width: 100%; background: #EEF2FF; border: 1px dashed #A5B4FC; border-radius: 12px; padding: 12px; font: 700 15px Inter, sans-serif; color: #2350D8; text-align: center">Tap to reveal answer</button>
+      <div class="grade" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+        <button type="button" style="height: 44px; border-radius: 12px; border: 1px solid #FECDCA; background: #FEF3F2; color: #B42318; font: 700 13px Inter, sans-serif">Forgot</button>
+        <button type="button" style="height: 44px; border-radius: 12px; border: 1px solid #FED7AA; background: #FFF4ED; color: #9A3412; font: 700 13px Inter, sans-serif">Hard</button>
+        <button type="button" style="height: 44px; border-radius: 12px; border: 1px solid #ABEFC6; background: #ECFDF3; color: #15803D; font: 700 13px Inter, sans-serif">Got it</button>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 18px; padding: 14px 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 15px; font-weight: 700">Mind map · The Pratiharas</div><span style="font-size: 12px; font-weight: 700; color: #2350D8">Open</span></div>
+      <div style="position: relative; width: 326px; height: 176px; margin-top: 10px">
+        <div style="position: absolute; left: 104px; top: 28px; width: 2px; height: 120px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 96px; top: 27px; width: 9px; height: 2px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 96px; top: 147px; width: 9px; height: 2px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 105px; top: 87px; width: 9px; height: 2px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 222px; top: 28px; width: 2px; height: 120px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 213px; top: 87px; width: 9px; height: 2px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 223px; top: 27px; width: 8px; height: 2px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 223px; top: 147px; width: 8px; height: 2px; background: #C7D2FE"></div>
+        <div style="position: absolute; left: 113px; top: 66px; width: 100px; height: 44px; border-radius: 12px; background: #2350D8; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center">Pratiharas</div>
+        <div style="position: absolute; left: 0; top: 6px; width: 96px; height: 44px; border-radius: 10px; background: #F2F4F7; padding: 5px 8px"><div style="font-size: 10px; font-weight: 600; color: #475467">Founder</div><div style="font-size: 12px; font-weight: 700">Nagabhata I</div></div>
+        <div style="position: absolute; left: 0; top: 126px; width: 96px; height: 44px; border-radius: 10px; background: #F2F4F7; padding: 5px 8px"><div style="font-size: 10px; font-weight: 600; color: #475467">Rivals</div><div style="font-size: 12px; font-weight: 700">Palas, Rashtrakutas</div></div>
+        <div style="position: absolute; left: 231px; top: 6px; width: 95px; height: 44px; border-radius: 10px; background: #F2F4F7; padding: 5px 8px"><div style="font-size: 10px; font-weight: 600; color: #475467">Capital</div><div style="font-size: 12px; font-weight: 700">Kannauj</div></div>
+        <div style="position: absolute; left: 231px; top: 126px; width: 95px; height: 44px; border-radius: 10px; background: #F2F4F7; padding: 5px 8px"><div style="font-size: 10px; font-weight: 600; color: #475467">Peak ruler</div><div style="font-size: 12px; font-weight: 700">Mihira Bhoja</div></div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 18px; padding: 14px 16px">
+      <div style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E11D48"></span><span style="font-size: 14px; font-weight: 700">From your GK Battle: 2 mistakes</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 13px; color: #344054">
+        <div style="display: flex; justify-content: space-between"><span>ISRO was established on</span><b>15 Aug 1969</b></div>
+        <div style="display: flex; justify-content: space-between"><span>Dadasaheb Phalke Award began in</span><b>1969</b></div>
+      </div>
+    </div>
+  </div>
+
+  <nav style="display: flex; justify-content: space-around; background: #FFFFFF; border-top: 1px solid #E3E6EB; padding: 8px 4px 14px; font-size: 11px; font-weight: 600; color: #667085">
+    <a href="#s8" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+    <a href="#s9" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #2350D8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Revise</a>
+    <a href="#s2" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="#667085"/></svg>Videos</a>
+    <a href="#s8" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>GK Battle</a>
+    <a href="#s10" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div></section>
+<section class="scr" id="scr-s10" data-id="s10" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 18px 16px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 48px; height: 48px; border-radius: 50%; background: #E0E7FF; color: #3538CD; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center">AK</div>
+      <div style="flex-grow: 1">
+        <div style="font-size: 18px; font-weight: 800">Aman Kumar</div>
+        <div style="font-size: 13px; color: #475467">SSC CGL 2027 · Patna</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 4px; background: #FFF4ED; border: 1px solid #FED7AA; border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 800; color: #9A3412">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.2-5 .2 1.6 1 2.6 2 3-.5-3 .3-6 .8-9z"/></svg>7 days
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 18px; padding: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end">
+        <div>
+          <div style="font-size: 13px; font-weight: 600; color: #667085">Exam readiness</div>
+          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 36px; font-weight: 800">9%</span><span style="font-size: 13px; font-weight: 700; color: #15803D">+9% since Day 0</span></div>
+        </div>
+        <div style="font-size: 11px; color: #667085; text-align: right; line-height: 1.4">Syllabus covered<br>× quiz accuracy</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 12px">
+
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 96px; font-size: 13px; color: #344054">History</span>
+            <div style="flex-grow: 1; height: 8px; border-radius: 8px; background: #EAECF0; overflow: hidden"><div style="height: 100%; border-radius: 8px; background: #15803D; width: 18%"></div></div>
+            <span style="width: 32px; text-align: right; font-size: 13px; font-weight: 700">18%</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 96px; font-size: 13px; color: #344054">Polity</span>
+            <div style="flex-grow: 1; height: 8px; border-radius: 8px; background: #EAECF0; overflow: hidden"><div style="height: 100%; border-radius: 8px; background: #15803D; width: 9%"></div></div>
+            <span style="width: 32px; text-align: right; font-size: 13px; font-weight: 700">9%</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 96px; font-size: 13px; color: #344054">Current Affairs</span>
+            <div style="flex-grow: 1; height: 8px; border-radius: 8px; background: #EAECF0; overflow: hidden"><div style="height: 100%; border-radius: 8px; background: #15803D; width: 11%"></div></div>
+            <span style="width: 32px; text-align: right; font-size: 13px; font-weight: 700">11%</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 96px; font-size: 13px; color: #344054">Science</span>
+            <div style="flex-grow: 1; height: 8px; border-radius: 8px; background: #EAECF0; overflow: hidden"><div style="height: 100%; border-radius: 8px; background: #15803D; width: 7%"></div></div>
+            <span style="width: 32px; text-align: right; font-size: 13px; font-weight: 700">7%</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 96px; font-size: 13px; color: #344054">Geography</span>
+            <div style="flex-grow: 1; height: 8px; border-radius: 8px; background: #EAECF0; overflow: hidden"><div style="height: 100%; border-radius: 8px; background: #D92D20; width: 3%"></div></div>
+            <span style="width: 32px; text-align: right; font-size: 13px; font-weight: 700">3%</span>
+          </div>
+
+      </div>
+      <div style="font-size: 12px; color: #B42318; font-weight: 600; margin-top: 10px">Weakest: Geography. Tomorrow's Dose starts there.</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 12px 14px">
+        <div style="font-size: 12px; font-weight: 600; color: #667085">This week's rank</div>
+        <div style="font-size: 20px; font-weight: 800; margin-top: 2px">Top 30%</div>
+        <div style="font-size: 12px; color: #475467; margin-top: 2px">SSC aspirants in Bihar</div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 12px 14px">
+        <div style="font-size: 12px; font-weight: 600; color: #667085">Sunday mini-mock</div>
+        <div style="font-size: 20px; font-weight: 800; margin-top: 2px">14/20</div>
+        <div style="font-size: 12px; color: #475467; margin-top: 2px">Day 0 quiz: 3/3</div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 14px">
+      <div style="font-size: 15px; font-weight: 700">Study together, earn Pro</div>
+      <div style="font-size: 13px; color: #475467; margin-top: 4px; line-height: 1.4">3 friends join: all of you get 1 month of Pro. 10 friends: a year free for you.</div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px">
+        <div style="display: flex; gap: 4px; flex-grow: 1"><div style="flex: 1; height: 6px; border-radius: 6px; background: #15803D"></div><div style="flex: 1; height: 6px; border-radius: 6px; background: #EAECF0"></div><div style="flex: 1; height: 6px; border-radius: 6px; background: #EAECF0"></div></div>
+        <span style="font-size: 12px; font-weight: 700; color: #475467">1 of 3 joined</span>
+      </div>
+      <button type="button" style="margin-top: 12px; width: 100%; height: 46px; border-radius: 12px; border: 0; background: #15803D; color: #FFFFFF; font: 700 14px Inter, sans-serif">Send invite on WhatsApp</button>
+    </div>
+
+    <a href="#s7b" style="text-align: center; font-size: 13px; font-weight: 600; color: #2350D8">Share my weekly report card</a>
+  </div>
+
+  <nav style="display: flex; justify-content: space-around; background: #FFFFFF; border-top: 1px solid #E3E6EB; padding: 8px 4px 14px; font-size: 11px; font-weight: 600; color: #667085">
+    <a href="#s8" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+    <a href="#s9" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Revise</a>
+    <a href="#s2" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="#667085"/></svg>Videos</a>
+    <a href="#s8" style="display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>GK Battle</a>
+    <a href="#s10" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #2350D8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2350D8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div></section>
+<section class="scr" id="scr-s7b" data-id="s7b" hidden><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; padding: 22px 16px 22px; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-size: 12px; font-weight: 700; color: #9A3412; background: #FFF4ED; border-radius: 999px; padding: 5px 10px">Your 48-hour Pro pass has ended</div>
+    <a href="#s8" aria-label="Close" style="width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E3E6EB; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+  </div>
+  <div>
+    <div style="font-size: 24px; font-weight: 800; line-height: 1.25">Keep your SSC CGL 2027 Selection Plan</div>
+    <div style="font-size: 14px; color: #475467; margin-top: 6px">Here's what 5 days of 15 minutes did:</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px"><div style="font-size: 22px; font-weight: 800; color: #15803D">0 → 7%</div><div style="font-size: 12px; color: #667085">exam readiness</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px"><div style="font-size: 22px; font-weight: 800">5 days</div><div style="font-size: 12px; color: #667085">streak, unbroken</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px"><div style="font-size: 22px; font-weight: 800">15 videos</div><div style="font-size: 12px; color: #667085">watched in full</div></div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 12px"><div style="font-size: 22px; font-weight: 800">Top 30%</div><div style="font-size: 12px; color: #667085">Polity, SSC aspirants in Bihar</div></div>
+  </div>
+
+  <div data-plans style="display: flex; flex-direction: column; gap: 8px">
+    <button type="button" data-price="₹699" style="display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #ECFDF3; border: 2px solid #15803D; border-radius: 14px; padding: 13px 14px; font-family: Inter, sans-serif; color: #0F172A"><span class="ring" style="width: 20px; height: 20px; border-radius: 50%; border: 6px solid #15803D; flex-shrink: 0"></span><span style="flex-grow: 1"><span style="display: block; font-size: 15px; font-weight: 700">12 months</span><span style="display: block; font-size: 12px; color: #475467; margin-top: 2px">About ₹58 a month · best for a 2027 attempt</span></span><span style="font-size: 20px; font-weight: 800">₹699</span></button><button type="button" data-price="₹279" style="display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 14px; padding: 13px 14px; font-family: Inter, sans-serif; color: #0F172A"><span class="ring" style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid #98A2B3; flex-shrink: 0"></span><span style="flex-grow: 1"><span style="display: block; font-size: 15px; font-weight: 700">1 month</span><span style="display: block; font-size: 12px; color: #475467; margin-top: 2px">Try a month of the full plan</span></span><span style="font-size: 20px; font-weight: 800">₹279</span></button>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #344054">
+    <div style="width: 34px; height: 34px; border-radius: 50%; background: #FDE7D3; color: #9A3412; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0">M</div>
+    <div style="line-height: 1.4">"Keep the 15 minutes. I'll keep explaining the why." <span style="color: #667085">· your History mentor</span></div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+    <a href="#s8" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 14px; background: #15803D; color: #FFFFFF; font-weight: 800; font-size: 16px">Keep my plan · <span class="cta-price">₹699</span></a>
+    <div style="text-align: center; font-size: 12px; color: #475467">One-time payment · No auto-renew · 7-day full refund · Any UPI app</div>
+    <a href="#s8" style="text-align: center; font-size: 14px; font-weight: 600; color: #2350D8; padding: 4px">Not now, continue free</a>
+  </div>
+</div></section>
+  </div></div>
+</div>
+<script>
+{
+const META=[{"id": "s1", "code": "S1", "title": "Ad story continues", "day": "Day 0", "notes": ["Install opens the exact story from the Instagram reel: the deep link carries the ad type and topic.", "No login wall. The user gets value before anything is asked of them.", "A mentor's 30-second hello answers the interviews' \"no human touch\"."], "metric": "D0 activation (video + quiz) 35% → 60%"}, {"id": "s2", "code": "S2", "title": "Cinematic player, focus mode", "day": "Day 0", "notes": ["Focus mode: no VIP banner over the lesson, nav hidden (interview ask).", "A source tag on screen builds trust in AI-made content.", "Listen toggle for commuters; the CTA turns watching into recall."], "metric": "Video completion rate"}, {"id": "s3", "code": "S3", "title": "Recall quiz + mentor's why", "day": "Day 0", "notes": ["3 questions from the video just watched. Tap an option to try it.", "Every answer gets a mentor's \"why\" and a source. Today the app shows only right or wrong.", "Mistakes flow into spaced revision."], "metric": "Quiz completion after first video"}, {"id": "s4", "code": "S4", "title": "Day-0 win, streak, save progress", "day": "Day 0", "notes": ["The first \"aha\": 3/3 recalled.", "The streak starts; a 3-day streak earns 48 hours of Pro.", "Login is asked only now, to save progress (Truecaller or OTP).", "A cliffhanger for Part 2 sets tomorrow's 8 PM trigger."], "metric": "Login rate after first win"}, {"id": "s5", "code": "S5", "title": "Exam & goal setup", "day": "Day 0", "notes": ["3 taps, about 20 seconds: exam, attempt year, daily minutes. Try the chips.", "Positions the app as the revision companion to the user's books (interview insight)."], "metric": "Setup completion"}, {"id": "s6", "code": "S6", "title": "Your Selection Plan", "day": "Day 0", "notes": ["Sells a personal result, not a library of 10,000 videos.", "One task a day, a weekly mock on Sunday.", "Exam Readiness % appears with its formula, so it stays credible."], "metric": "Plan viewed → Part 2 tapped"}, {"id": "s7a", "code": "S7a", "title": "Swipe to Part 2: soft paywall", "day": "Day 0", "notes": ["Keeps today's strongest trigger, the swipe to video 2, but only after a win.", "One honest price: ₹699 for 12 months, one-time, no auto-renew, 7-day refund. No struck-through prices.", "Free path always visible; Pro can also be earned with a streak."], "metric": "Purchase or streak opt-in"}, {"id": "s8", "code": "S8", "title": "Home = Today's Dose", "day": "Day 1", "notes": ["Home is one guided card: 3 reels, 5 PYQs with the why, 1 revision. Interviews called today's home cluttered and too salesy.", "No banner. Progress toward the free Pro pass is always visible.", "GK Battle stays, but quieter."], "metric": "D1 return 30% → 45%"}, {"id": "s8b", "code": "S8b", "title": "Listen mode", "day": "Day 1", "notes": ["For the podcast habit two interviewees described: travel and before sleep.", "Downloaded for offline and works with the screen off, for patchy data.", "Counts toward the streak. Tap pause to try it."], "metric": "Share of Doses completed by audio"}, {"id": "s11", "code": "S11", "title": "Earned 48-hour Pro pass", "day": "Day 2", "notes": ["Earned, not sold: no card, no UPI.", "The countdown pushes users to explore depth while they have it.", "Seeds referral: 3 friends join, all get a month of Pro."], "metric": "Pass unlocked by ≥ 30% of Day-2 actives"}, {"id": "s9", "code": "S9", "title": "Spaced revision + mind map", "day": "Day 3", "notes": ["Spaced repetition on Day 1, 3, 7 and 21. Tap to reveal the card.", "A mind map per chapter turns 3 videos into one page.", "GK Battle mistakes are reused for revision. Today they are only thumbnails."], "metric": "Revision sessions per user"}, {"id": "s10", "code": "S10", "title": "Readiness, rank, referral", "day": "Day 7", "notes": ["Readiness % by subject; the weakest subject drives tomorrow's Dose.", "Rank by exam and state, built from quiz and battle data.", "Referral: 3 friends → 1 month Pro each; 10 friends → a free year, sent on WhatsApp."], "metric": "D7 retention 15% → 25%; invites per user"}, {"id": "s7b", "code": "S7b", "title": "Day 5: keep your plan", "day": "Day 5", "notes": ["The hard ask comes after the free pass ends, not on a cold launch.", "Shows what 5 days achieved before showing a price.", "₹699 a year or ₹279 a month. No struck-through prices, mentor voice and refund for trust. Try switching plans."], "metric": "Pass → paid ≥ 20%"}];
+const ids=META.map(m=>m.id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const flow=document.getElementById('flow'),note=document.getElementById('note'),count=document.getElementById('count');
+const groups=[['Day 0 · first win before login',m=>m.day==='Day 0'],['Day 1–15 · habit, earned Pro, progress',m=>m.day!=='Day 0']];
+flow.innerHTML=groups.map(([g,f])=>`<div class="grp">${esc(g)}</div><div class="chips">${META.filter(f).map(m=>`<a href="#${m.id}" data-id="${m.id}">${esc(m.code)} · ${esc(m.title)}</a>`).join('')}</div>`).join('');
+function show(id){
+  if(!ids.includes(id)) id=ids[0];
+  document.querySelectorAll('.scr').forEach(s=>s.hidden=s.dataset.id!==id);
+  flow.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.dataset.id===id));
+  const m=META.find(x=>x.id===id),i=ids.indexOf(id);
+  note.innerHTML=`<div class="top"><span class="tag">${esc(m.code)}</span><span class="tag">${esc(m.day)}</span></div><h2>${esc(m.title)}</h2><ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div class="metric">Metric it moves: <b>${esc(m.metric)}</b></div>`;
+  count.textContent=`${i+1} of ${ids.length}`;
+  if(id==='s3') resetQuiz();
+  if(innerWidth<=900&&scrollY>40) scrollTo({top:0,behavior:'smooth'});
+}
+const cur=()=>{const h=location.hash.slice(1);return ids.includes(h)?h:ids[0]};
+const go=d=>{const i=ids.indexOf(cur());location.hash=ids[(i+d+ids.length)%ids.length]};
+window.addEventListener('hashchange',()=>show(cur()));
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+function fit(){
+  const narrow=innerWidth<=600;
+  const k=narrow?Math.min(1,innerWidth/390):Math.min(1,(innerHeight-88)/844);
+  document.documentElement.style.setProperty('--k',Math.max(.55,k).toFixed(3));
+}
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+
+/* Generic single-choice groups (S5 chips, year, minutes) */
+document.querySelectorAll('[data-radio]').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  g.querySelectorAll('button').forEach(x=>{const on=x===b;x.style.border=on?'2px solid #2350D8':'1px solid #D0D5DD';x.style.background=on?'#EEF2FF':'#FFFFFF';x.style.color=on?'#2350D8':'#0F172A'});
+}));
+/* S7b plan picker */
+document.querySelectorAll('[data-plans]').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  g.querySelectorAll('button').forEach(x=>{const on=x===b;x.style.border=on?'2px solid #15803D':'1px solid #D0D5DD';x.style.background=on?'#ECFDF3':'#FFFFFF';x.querySelector('.ring').style.border=on?'6px solid #15803D':'2px solid #98A2B3'});
+  document.querySelectorAll('.cta-price').forEach(s=>s.textContent=b.dataset.price);
+}));
+/* S3 quiz */
+const quiz=document.getElementById('scr-s3');
+function resetQuiz(){
+  quiz.querySelectorAll('.opt').forEach(o=>{o.disabled=false;o.style.border='1px solid #E3E6EB';o.style.background='#FFFFFF';o.style.fontWeight='500';o.querySelector('.mk').textContent='';const l=o.querySelector('.lt');l.style.background='#F2F4F7';l.style.color='#475467'});
+  quiz.querySelector('.why').style.display='none';
+  const n=quiz.querySelector('.next');n.style.opacity='.4';n.style.pointerEvents='none';
+  quiz.querySelector('.ok').textContent='1';quiz.querySelector('.bad').textContent='0';
+}
+quiz.querySelector('.opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const right=b.dataset.ok==='1';
+  quiz.querySelectorAll('.opt').forEach(o=>{
+    o.disabled=true;const good=o.dataset.ok==='1',l=o.querySelector('.lt');
+    if(good){o.style.border='2px solid #15803D';o.style.background='#ECFDF3';o.style.fontWeight='600';o.querySelector('.mk').textContent='✓';o.querySelector('.mk').style.color='#15803D';l.style.background='#15803D';l.style.color='#fff'}
+    else if(o===b){o.style.border='2px solid #D92D20';o.style.background='#FEF3F2';o.querySelector('.mk').textContent='✗';o.querySelector('.mk').style.color='#B42318';l.style.background='#D92D20';l.style.color='#fff'}
+  });
+  quiz.querySelector(right?'.ok':'.bad').textContent=right?'2':'1';
+  quiz.querySelector('.why').style.display='block';
+  const n=quiz.querySelector('.next');n.style.opacity='1';n.style.pointerEvents='auto';
+});
+/* S9 flashcard */
+const rev=document.getElementById('scr-s9');
+rev.querySelector('.reveal').addEventListener('click',e=>{const b=e.currentTarget;b.textContent='Kannauj';b.style.border='0';b.style.fontSize='16px';b.style.fontWeight='800'});
+rev.querySelector('.grade').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const next={Forgot:'Back tomorrow',Hard:'Back in 3 days','Got it':'Back in 7 days'}[b.textContent.trim()];
+  const r=rev.querySelector('.reveal');r.textContent='Tap to reveal answer';r.style.border='1px dashed #A5B4FC';r.style.fontSize='15px';r.style.fontWeight='700';
+  rev.querySelector('.cardn').textContent=`Card 3 of 4 · ${next}`;
+});
+/* S8b play/pause */
+const pp=document.querySelector('#scr-s8b .pp');let playing=true;
+const PAUSE=pp.innerHTML,PLAY='<svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+pp.addEventListener('click',()=>{playing=!playing;pp.innerHTML=playing?PAUSE:PLAY;pp.setAttribute('aria-label',playing?'Pause':'Play')});
+/* S11 live countdown */
+let left=47*3600+59*60;const hh=document.querySelector('#scr-s11 .hh'),mm=document.querySelector('#scr-s11 .mm');
+const tick=setInterval(()=>{left=Math.max(0,left-60);hh.textContent=String(Math.floor(left/3600));mm.textContent=String(Math.floor(left%3600/60)).padStart(2,'0')},4000);
+/* buttons that only demo */
+document.querySelectorAll('.phone button:not(.opt):not(.reveal):not(.pp):not([data-v]):not([data-price])').forEach(b=>{if(!b.closest('[data-radio],.grade,[data-plans]'))b.addEventListener('click',()=>{b.animate([{transform:'scale(.96)'},{transform:'none'}],{duration:160})})});
+
+show(cur());
+}
+</script>
+</body>
+</html>
